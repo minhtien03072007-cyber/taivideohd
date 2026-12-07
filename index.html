@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải video TikTok không logo</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --text:#f2f4f8; --muted:#9aa3b2; --accent:#25f4ee; --accent2:#fe2c55; --border:#2a2f3a; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f5f6f8; --card:#fff; --text:#14161a; --muted:#5d6675; --border:#e1e4ea; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:24px 16px; }
+  main { width:100%; max-width:560px; }
+  h1 { font-size:1.6rem; margin:24px 0 6px; }
+  h1 span { background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  p.sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+  form { display:flex; gap:8px; flex-wrap:wrap; }
+  input { flex:1 1 220px; padding:12px 14px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--text); font-size:1rem; }
+  button, a.btn { padding:12px 18px; border:0; border-radius:10px; font-size:1rem; font-weight:600; cursor:pointer; color:#fff; background:var(--accent2); text-decoration:none; display:inline-block; text-align:center; }
+  button:disabled { opacity:.6; cursor:wait; }
+  #result { margin-top:16px; display:none; }
+  .row { display:flex; gap:14px; }
+  .row img { width:110px; height:150px; object-fit:cover; border-radius:10px; background:var(--border); }
+  .meta { flex:1; min-width:0; }
+  .meta h3 { margin:0 0 4px; font-size:1rem; overflow-wrap:anywhere; }
+  .meta small { color:var(--muted); display:block; margin-bottom:12px; }
+  #msg { margin-top:12px; color:var(--accent2); min-height:1.2em; font-size:.95rem; }
+  footer { color:var(--muted); font-size:.8rem; margin-top:20px; line-height:1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tải video <span>TikTok</span> không logo</h1>
+  <p class="sub">Dán link video, nhận file MP4 không watermark, chất lượng cao nhất (tối đa 1080p).</p>
+
+  <div class="card">
+    <form id="f">
+      <input id="url" type="url" placeholder="https://www.tiktok.com/@user/video/..." required>
+      <button id="go" type="submit">Lấy video</button>
+    </form>
+    <div id="msg"></div>
+    <div id="result">
+      <div class="row">
+        <img id="thumb" alt="">
+        <div class="meta">
+          <h3 id="title"></h3>
+          <small id="info"></small>
+          <a id="dl" class="btn" href="#">Tải MP4 không logo</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Độ phân giải thực tế phụ thuộc vào video gốc mà người đăng tải lên. Chỉ tải video của bạn hoặc video bạn được phép sử dụng; hãy tôn trọng bản quyền của người sáng tạo.</footer>
+</main>
+
+<script>
+const f = document.getElementById('f'), go = document.getElementById('go'),
+      msg = document.getElementById('msg'), result = document.getElementById('result');
+
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const url = document.getElementById('url').value.trim();
+  msg.textContent = ''; result.style.display = 'none';
+  go.disabled = true; go.textContent = 'Đang xử lý...';
+  try {
+    const r = await fetch('/api/info?url=' + encodeURIComponent(url));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Có lỗi xảy ra');
+    document.getElementById('thumb').src = d.thumbnail || '';
+    document.getElementById('title').textContent = d.title || 'Video TikTok';
+    const q = d.best_height ? ` • tối đa ${Math.min(d.best_height, 1080)}p` : '';
+    document.getElementById('info').textContent = (d.author ? '@' + d.author : '') + q;
+    document.getElementById('dl').href = '/api/download?url=' + encodeURIComponent(url);
+    result.style.display = 'block';
+  } catch (err) {
+    msg.textContent = err.message;
+  } finally {
+    go.disabled = false; go.textContent = 'Lấy video';
+  }
+});
+</script>
+</body>
+</html>
